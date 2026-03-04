@@ -1,0 +1,19 @@
+{% extends "CaptureSpace/layout.html" %}
+{% load static %}
+
+{% block title %}
+    Upload Post
+{% endblock %}
+
+{% block body %}
+    <div style="padding: 10px; color: white;">
+        <h3>Upload Post</h3>
+        <form method="post" enctype="multipart/form-data" action="{% url 'upload' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="file" class="form-control-file" name="image">
+            </div>
+            <button type="submit" class="btn btn-dark">Upload</button>
+        </form>
+    </div>
+{% endblock %}

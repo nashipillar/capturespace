@@ -1,0 +1,78 @@
+{% extends 'CaptureSpace/layout.html' %}
+{% load static %}
+
+{% block title %}
+    CaptureSpace
+{% endblock %}
+
+{% block body %}
+    <div class="center" style="align-items: center; color: white;">
+        <div style="display: none;" id="currentuser">{{ currentuser }}</div>
+        {% for post in posts %}
+            <div class="post" id="post-{{ post.id }}" data-id="{{ post.id }}">
+                <div style="display: none;" id="post-username-{{ post.id }}">{{ post.user }}</div>
+                <div><span style="padding: 5px;"><a href="/profile/{{ post.user }}">@{{ post.user }}</a></span><span style="float: right;">{{ post.timestamp }}</span></div>
+                <hr style="background-color: grey; margin: 0%;">
+                <img src="{{ post.image.url }}" class="img_post">
+                <hr style="background-color: grey; margin: 0%;">
+                {% if user.is_authenticated %}
+                    <a id="post-unlike-{{ post.id }}" class="btn unlike" data-id="{{ post.id }}">❤️</a>
+                    <a id="post-like-{{ post.id }}" data-id="{{ post.id }}" class="btn like">🤍</a>
+                    <span id="post-likes-count-{{ post.id }}" style="vertical-align: middle;">{{ post.likes }}</span>
+                {% else %}
+                    <a class="btn">🤍</a>
+                    <span id="post-likes-count-{{ post.id }}" style="vertical-align: middle;">{{ post.likes }}</span>
+                {% endif %}
+                <span style="float: right;">
+                    <button class="btn btn-dark" style="vertical-align: middle;" type="button" data-toggle="collapse" data-target="#collapse-{{ post.id }}" aria-expanded="false" aria-controls="collapseExample">Comments</button>
+                    {% if user.username == post.user|stringformat:'s' %}
+                        <button class="btn btn-danger delete_button" data-id="{{ post.id }}">🗑️</button>
+                    {% else %}
+                        <button class="btn btn-danger delete_button" data-id="" disabled>🗑️</button>
+                    {% endif %}
+                </span>
+                <div class="collapse" id="collapse-{{ post.id }}">
+                    <div class="card card-body bg-dark">
+                        {% if user.is_authenticated %}
+                        <form>
+                            <div class="form-group">
+                                <textarea class="form-control" rows="3" id="comment-{{ post.id }}" required autofocus placeholder="Type your comment here.."></textarea>
+                                <input type="text" hidden value="{{ currentuser }}" id="comment-username-{{ post.id }}">
+                                <input type="text" hidden value="{{ post.id }}" id="post-id-{{ post.id }}">
+                            </div>
+                            <button class="btn btn-secondary comment" type="button" data-id="{{ post.id }}">Comment</button>
+                        </form>
+                        <br>
+                        {% endif %}
+                        <div style="border: grey solid 2px;">
+                            <div id="comments-{{ post.id }}"> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> 
+        {% endfor %}
+
+        <div class="pagination">
+            <span class="step-links">
+                {% if posts.has_previous %}
+                    <a href="?page=1">&laquo; first</a>
+                    <a href="?page={{ posts.previous_page_number }}">previous</a>
+                {% endif %}
+        
+                <span class="current">
+                    Page {{ posts.number }} of {{ posts.paginator.num_pages }}
+                </span>
+        
+                {% if posts.has_next %}
+                    <a href="?page={{ posts.next_page_number }}">next</a>
+                    <a href="?page={{ posts.paginator.num_pages }}">last &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+    <script src="{% static 'CaptureSpace/index.js' %}"></script>
+{% endblock %}
